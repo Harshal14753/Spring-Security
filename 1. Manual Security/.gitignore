@@ -1,0 +1,37 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Logs
+*.log
+logs/
+
+# Environment files
+.env
+.env.*
+*.local
+
+# Frontend (Vite / React)
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/.cache/
+
+# Backend (Spring Boot / Maven)
+manualsecurity/target/
+manualsecurity/.mvn/wrapper/maven-wrapper.jar
+manualsecurity/.vscode/
+manualsecurity/.idea/
+manualsecurity/*.log
