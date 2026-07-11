@@ -1,5 +1,8 @@
 package com.springsecruitystateful.service;
 
+import java.util.List;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -37,6 +40,17 @@ public class UserService {
         userRepo.save(user);
     }
 
-    // public String login(){
-    // }
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<User> getAllUsers() {
+
+        return userRepo.findAll();
+
+    }
+
+    public void deleteUser(int id) {
+
+        userRepo.deleteById(id);
+
+    }
+
 }

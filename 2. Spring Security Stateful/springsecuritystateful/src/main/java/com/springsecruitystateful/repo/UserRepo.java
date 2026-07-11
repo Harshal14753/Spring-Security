@@ -12,4 +12,6 @@ public interface UserRepo extends JpaRepository<User, Integer> {
 
     public boolean existsByEmail(String email);
 
+    public void deleteById(int id);
+
 }

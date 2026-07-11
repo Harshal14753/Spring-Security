@@ -19,6 +19,8 @@ public class SecurityConfig {
 
     private final CustomUserDetailService customUserDetailService;
 
+    private final CustomAuthenticationSuccessHandler customAuthenticationSuccessHandler;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -52,16 +54,16 @@ public class SecurityConfig {
                                 .loginProcessingUrl("/login")
                                 .usernameParameter("email")
                                 .passwordParameter("password")
-                                .defaultSuccessUrl("/dashboard", true)
+                                .successHandler(customAuthenticationSuccessHandler)
                                 .failureUrl("/login?error")
                                 .permitAll()
                 )
                 .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
-                .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
-                .permitAll()
+                    .logoutUrl("/logout")
+                    .logoutSuccessUrl("/login?logout")
+                    .invalidateHttpSession(true)
+                    .deleteCookies("JSESSIONID")
+                    .permitAll()
                 )
                 .authenticationProvider(authenticationProvider(passwordEncoder()))
                 .sessionManagement(

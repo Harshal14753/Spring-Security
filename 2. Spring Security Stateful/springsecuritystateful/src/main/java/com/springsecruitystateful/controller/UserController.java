@@ -1,46 +1,22 @@
 package com.springsecruitystateful.controller;
 
+import java.security.Principal;
+
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.springsecruitystateful.dto.UserRequest;
-import com.springsecruitystateful.service.UserService;
-
-import lombok.RequiredArgsConstructor;
 
 @Controller
-@RequiredArgsConstructor
+@RequestMapping("/user")
 public class UserController {
 
-    private final UserService userService;
-
-    @GetMapping("/register")
-    public String register() {
-        return "register";
+    @GetMapping("/dashboard")
+    public String dashboard(Principal principal, Model model) {
+        model.addAttribute("username", principal.getName());
+        return "user_dashboard";
     }
 
-    @PostMapping("/register")
-    public String register(@ModelAttribute UserRequest request, RedirectAttributes redirectAttributes) {
-        if (request.getPassword() == null || request.getPassword().isBlank()) {
-            redirectAttributes.addFlashAttribute("error", "Password is required.");
-            return "redirect:/register";
-        }
 
-        if (request.getConfirmPassword() != null && !request.getPassword().equals(request.getConfirmPassword())) {
-            redirectAttributes.addFlashAttribute("error", "Password and confirm password do not match.");
-            return "redirect:/register";
-        }
-
-        try {
-            userService.register(request);
-            redirectAttributes.addFlashAttribute("success", "User registered successfully! Please log in.");
-            return "redirect:/login";
-        } catch (RuntimeException exception) {
-            redirectAttributes.addFlashAttribute("error", exception.getMessage());
-            return "redirect:/register";
-        }
-    }
 }
