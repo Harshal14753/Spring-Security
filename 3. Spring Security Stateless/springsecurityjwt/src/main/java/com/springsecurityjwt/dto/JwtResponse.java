@@ -15,11 +15,9 @@ public class JwtResponse {
 
     public JwtResponse(
             String accessToken,
-            String refreshToken,
             String role
     ) {
         this.accessToken = accessToken;
-        this.refreshToken = refreshToken;
         this.role = role;
     }
 }

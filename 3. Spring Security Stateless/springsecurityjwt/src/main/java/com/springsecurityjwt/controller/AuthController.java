@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.springsecurityjwt.dto.AuthRequest;
 import com.springsecurityjwt.dto.JwtResponse;
+import com.springsecurityjwt.dto.TokenRolePair;
 import com.springsecurityjwt.service.AuthService;
 
 import jakarta.servlet.http.Cookie;
@@ -37,7 +38,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<JwtResponse> login(@Valid @RequestBody AuthRequest request, HttpServletResponse httpServletResponse) {
 
-        JwtResponse response = authService.login(request);
+        TokenRolePair response = authService.login(request);
 
         Cookie cookie = new Cookie(
                 "refreshToken",
@@ -54,9 +55,37 @@ public class AuthController {
         return ResponseEntity.ok(
                 new JwtResponse(
                         response.getAccessToken(),
-                        null,
                         response.getRole()
                 )
         );
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(
+
+            HttpServletResponse response
+
+    ) {
+
+        Cookie cookie =
+                new Cookie(
+                        "refreshToken",
+                        null
+                );
+
+        cookie.setHttpOnly(true);
+
+        cookie.setSecure(false);
+
+        cookie.setPath("/");
+
+        cookie.setMaxAge(0);
+
+        response.addCookie(cookie);
+
+        return ResponseEntity.ok(
+                "Logout Successfully"
+        );
+
     }
 }

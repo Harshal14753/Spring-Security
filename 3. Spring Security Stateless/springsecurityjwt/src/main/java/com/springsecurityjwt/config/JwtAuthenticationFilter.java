@@ -33,13 +33,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         HttpServletResponse response,
         FilterChain filterChain
     ) throws IOException, ServletException{
-        String requestURI = request.getRequestURI();
-
-        if (requestURI.startsWith("/api/auth")){
-            System.out.println("2. do filter internal");
-            filterChain.doFilter(request, response);
-            return;
-        }
 
         String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
 
@@ -61,7 +54,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (jwtService.isTokenValid(accessToken, userDetails)){
 
                     // Check at that point if error gives and also update in the notes
-                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(username, userDetails.getPassword());
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                        userDetails,
+                        null,
+                        userDetails.getAuthorities()
+                    );
                     
                     authentication.setDetails(
                         new WebAuthenticationDetailsSource().buildDetails(request)
@@ -73,9 +70,26 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
 
         } catch (ExpiredJwtException e) {
-            request.setAttribute("jwt_expired", e.getMessage());
+             System.out.println("JWT Token Expired");
+
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("""
+                {
+                    "message":"Access Token Expired"
+                }
+            """);
+            return;
         } catch (JwtException | IllegalArgumentException e){
-            request.setAttribute("jwt_invalid", e.getMessage());
+            System.out.println("Invalid JWT");
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("""
+                {
+                    "message":"Invalid Access Token"
+                }
+            """);
+            return;
         }
 
         filterChain.doFilter(request, response);

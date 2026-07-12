@@ -4,12 +4,14 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.springsecurityjwt.config.CustomUserDetails;
 import com.springsecurityjwt.dto.AuthRequest;
-import com.springsecurityjwt.dto.JwtResponse;
+import com.springsecurityjwt.dto.TokenRolePair;
+import com.springsecurityjwt.dto.UserResponse;
 import com.springsecurityjwt.entity.Role;
 import com.springsecurityjwt.entity.User;
 import com.springsecurityjwt.repo.UserRepo;
@@ -39,7 +41,7 @@ public class AuthServiceImpl implements AuthService {
         userRepo.save(user);
     }
 
-    public JwtResponse login(AuthRequest request) {
+    public TokenRolePair login(AuthRequest request) {
 
         Authentication authentication =
                 authenticationManager.authenticate(
@@ -77,16 +79,32 @@ public class AuthServiceImpl implements AuthService {
 
         // );
 
-        return new JwtResponse(
-
+        return new TokenRolePair(
                 accessToken,
-
                 refreshToken,
-
                 role
-
         );
 
+    }
+
+    @Override
+    public UserResponse profile() {
+        
+        Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+
+        String email = customUserDetails.getUsername();
+        System.out.println("Email during the profile : " + email);
+
+        User user = customUserDetails.getUser();
+
+        UserResponse response = new UserResponse();
+        response.setId(user.getId());
+        response.setName(user.getName());
+        response.setEmail(user.getEmail());
+        response.setRole(user.getRole().name());
+        return response;
     }
 
     

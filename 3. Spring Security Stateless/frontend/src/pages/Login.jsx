@@ -39,17 +39,22 @@ export default function Login() {
       console.log("Login Response:", response);
 
       // Store JWT Token
-      if (response.token) {
-        localStorage.setItem("token", response.token);
+      if (response.accessToken) {
+        console.log("Storing access token:", response.accessToken);
+        localStorage.setItem("accessToken", response.accessToken);
       }
 
       // Store User Data (Optional)
-      if (response.user) {
-        localStorage.setItem("user", JSON.stringify(response.user));
-      }
+      // if (response.user) {
+      //   localStorage.setItem("user", JSON.stringify(response.user));
+      // }
 
       alert(response.message || "Login Successful.");
       console.log("User Role:", response.role);
+
+      if (response.role) {
+        localStorage.setItem("Role", response.role);
+      }
 
       if (response.role === "ROLE_ADMIN") {
         navigate("/admin/dashboard");

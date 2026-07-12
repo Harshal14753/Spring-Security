@@ -86,7 +86,8 @@ public class SecurityConfig {
                                         .requestMatchers(
                                             "/api/auth/login",
                                             "/api/auth/register",
-                                            "/api/auth/refresh"
+                                            "/api/auth/refresh",
+                                            "/api/auth/logout"
                                         )
                                         .permitAll()
                                         .requestMatchers(
@@ -98,6 +99,8 @@ public class SecurityConfig {
                                         .hasRole("ADMIN")
                                         .requestMatchers("/api/user/**")
                                         .hasRole("USER")
+                                        .requestMatchers("/api/profile")
+                                        .hasAnyRole("USER", "ADMIN")
                                         .anyRequest()
                                         .authenticated()
             )

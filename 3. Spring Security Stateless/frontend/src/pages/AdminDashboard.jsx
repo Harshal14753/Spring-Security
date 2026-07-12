@@ -1,45 +1,190 @@
-import React from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import { profile } from "../service/AuthService";
 
-const AdminDashboard = () => {
+
+export default function AdminDashboard() {
+  const navigate = useNavigate();
+
+  const [admin, setAdmin] = useState({
+    name: "",
+    email: "",
+    role: "",
+  });
+
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    totalAdmins: 0,
+    totalActiveUsers: 0,
+  });
+
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDashboard();
+  }, []);
+
+  // Fetch Admin Profile and Dashboard Stats
+  const fetchDashboard = async () => {
+    try {
+      const token = localStorage.getItem("accessToken");
+
+      const profileResponse = await profile();
+
+      setAdmin(profileResponse.data);
+      // setStats(statsResponse.data);
+    } catch (error) {
+      console.error(error);
+      alert("Failed to load dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    navigate("/login");
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-screen text-xl font-bold">
+        Loading...
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gray-100 flex justify-center items-center">
-      <div className="bg-white shadow-lg rounded-xl p-8 w-full max-w-lg">
-        <h1 className="text-3xl font-bold text-red-600 mb-6">
-          Admin Dashboard
-        </h1>
+    <div className="min-h-screen bg-gray-100 p-8">
 
-        <p className="mb-3">
-          <strong>Welcome:</strong> Administrator
-        </p>
-
-        <p className="mb-6">
-          <strong>Role:</strong>
-          <span className="ml-2 bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm">
-            ADMIN
-          </span>
-        </p>
-
-        <div className="bg-blue-100 rounded-lg p-4 mb-6">
-          <h2 className="font-semibold">Total Users</h2>
-          <p className="text-3xl font-bold text-blue-700">25</p>
+      {/* Header */}
+      <div className="bg-indigo-600 text-white p-6 rounded-lg flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold">
+            Admin Dashboard
+          </h1>
+          <p className="mt-1">
+            Welcome, {admin.name}
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <button className="bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
-            Manage Users
-          </button>
-
-          <button className="bg-gray-700 text-white py-2 rounded hover:bg-gray-800">
-            Settings
-          </button>
-        </div>
-
-        <button className="mt-8 w-full bg-red-600 text-white py-2 rounded hover:bg-red-700">
+        <button
+          onClick={handleLogout}
+          className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded"
+        >
           Logout
         </button>
       </div>
+
+      {/* Admin Details */}
+      <div className="bg-white rounded-lg shadow p-6 mt-8">
+        <h2 className="text-2xl font-semibold mb-4">
+          Admin Information
+        </h2>
+
+        <p>
+          <strong>Name:</strong> {admin.name}
+        </p>
+
+        <p className="mt-2">
+          <strong>Email:</strong> {admin.email}
+        </p>
+
+        <p className="mt-2">
+          <strong>Role:</strong> {admin.role}
+        </p>
+      </div>
+
+      {/* Dashboard Statistics */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+
+        <div className="bg-white rounded-lg shadow p-6 text-center">
+          <h2 className="text-4xl font-bold text-blue-600">
+            {stats.totalUsers}
+          </h2>
+          <p className="mt-2 text-gray-600">
+            Total Users
+          </p>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6 text-center">
+          <h2 className="text-4xl font-bold text-green-600">
+            {stats.totalAdmins}
+          </h2>
+          <p className="mt-2 text-gray-600">
+            Total Admins
+          </p>
+        </div>
+
+        <div className="bg-white rounded-lg shadow p-6 text-center">
+          <h2 className="text-4xl font-bold text-purple-600">
+            {stats.totalActiveUsers}
+          </h2>
+          <p className="mt-2 text-gray-600">
+            Active Users
+          </p>
+        </div>
+
+      </div>
+
+      {/* Action Buttons */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+
+        <div className="bg-white shadow rounded-lg p-6">
+          <h3 className="text-xl font-semibold">
+            Manage Users
+          </h3>
+
+          <p className="text-gray-500 mt-2">
+            View, edit and delete users.
+          </p>
+
+          <button
+            onClick={() => navigate("/admin/users")}
+            className="mt-4 bg-blue-500 text-white px-4 py-2 rounded"
+          >
+            Open
+          </button>
+        </div>
+
+        <div className="bg-white shadow rounded-lg p-6">
+          <h3 className="text-xl font-semibold">
+            Manage Roles
+          </h3>
+
+          <p className="text-gray-500 mt-2">
+            Update user roles.
+          </p>
+
+          <button
+            onClick={() => navigate("/admin/roles")}
+            className="mt-4 bg-green-500 text-white px-4 py-2 rounded"
+          >
+            Open
+          </button>
+        </div>
+
+        <div className="bg-white shadow rounded-lg p-6">
+          <h3 className="text-xl font-semibold">
+            Settings
+          </h3>
+
+          <p className="text-gray-500 mt-2">
+            Manage application settings.
+          </p>
+
+          <button
+            onClick={() => navigate("/admin/settings")}
+            className="mt-4 bg-purple-500 text-white px-4 py-2 rounded"
+          >
+            Open
+          </button>
+        </div>
+
+      </div>
+
     </div>
   );
-};
-
-export default AdminDashboard;
+}
